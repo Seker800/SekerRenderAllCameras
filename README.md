@@ -1,264 +1,84 @@
 # Render All Cameras for Blender
 
-> **0.8.0 测试版（Pre-release）：88 项通过、6 项失败。** 已知有 4.2.0 Cycles 渲染中崩溃、4.5 LTS Cycles 停滞及原生退出/禁用异常，详情见 [验证记录](Docs/过程产物/review/BLOCKED-0.8.0发布验证.md)。下方下载为测试版；需要正式版请使用 [v0.7.0](https://github.com/Seker800/SekerRenderAllCameras/releases/tag/v0.7.0)。
+批量渲染当前场景的静帧。可以只渲染勾选的相机，也可以一次渲染全部相机。每台相机都能单独指定灯光集合和世界环境。
 
-## ⬇️ Download / 下载插件
+## 0.10.3 测试版 · 下载
 
-### 第 1 步：确认自己的 Blender 版本
+在 Blender 的 **帮助 → 关于 Blender** 查看版本，只下载对应的一个 ZIP。
 
-打开 Blender，在顶部菜单选择 **帮助（Help）→ 关于 Blender（About Blender）**，记下版本号。
+| Blender 版本 | 安装包 | 已实测 |
+| --- | --- | --- |
+| 5.2.x LTS | [Render All Cameras 0.10.3 · Blender 5.2 LTS](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.10.3/RenderAllCameras-0.10.3-blender-5.2-lts.zip) | 5.2.5 |
+| 5.3.x | [Render All Cameras 0.10.3 · Blender 5.3](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.10.3/RenderAllCameras-0.10.3-blender-5.3.zip) | 5.3.1 |
 
-### 第 2 步：点击对应版本下载 0.8.0 测试版
+[测试版发布页与使用说明](https://github.com/Seker800/SekerRenderAllCameras/releases/tag/v0.10.3) · [SHA-256 校验文件](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.10.3/SHA256SUMS.txt) · [正式版 v0.7.0](https://github.com/Seker800/SekerRenderAllCameras/releases/tag/v0.7.0) · [全部历史版本](https://github.com/Seker800/SekerRenderAllCameras/releases)
 
-| 你的 Blender 版本 | 点击这里下载插件 |
-|---|---|
-| **4.0.2–4.0.x** | **[⬇️ Render All Cameras 0.8.0 · Blender 4.0.2](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.8.0/RenderAllCameras-0.8.0-blender-4.0.2.zip)** |
-| **4.1.1–4.1.x** | **[⬇️ Render All Cameras 0.8.0 · Blender 4.1.1](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.8.0/RenderAllCameras-0.8.0-blender-4.1.1.zip)** |
-| **4.2.x** | **[⬇️ Render All Cameras 0.8.0 · Blender 4.2.0](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.8.0/RenderAllCameras-0.8.0-blender-4.2.0.zip)** |
-| **4.5.x LTS** | **[⬇️ Render All Cameras 0.8.0 · Blender 4.5 LTS](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.8.0/RenderAllCameras-0.8.0-blender-4.5-lts.zip)** |
-| **5.2.x LTS** | **[⬇️ Render All Cameras 0.8.0 · Blender 5.2 LTS](https://github.com/Seker800/SekerRenderAllCameras/releases/download/v0.8.0/RenderAllCameras-0.8.0-blender-5.2-lts.zip)** |
+## 0.10.3 使用说明
 
-> 下载得到 `.zip` 文件后，**不要解压**。也不要下载页面底部 GitHub 自动提供的 `Source code (zip)`，它不是可安装的插件。
-> ZIP 文件名和 Blender 安装列表、面板名称都标明插件版本及目标 Blender 版本，例如 **Render All Cameras 0.8.0 (Blender 4.0.2)**。内部模块标识仍为 `camera_batch_renderer`，升级时不会生成另一款插件。
+### 安装与升级
 
-### 第 3 步：在 Blender 中安装
+1. 先结束正在运行的渲染并保存工程。打开 **编辑 → 偏好设置 → 获取扩展**，在右上角菜单选择 **从磁盘安装**。
+2. 直接选择下载的 `RenderAllCameras-0.10.3-…zip`，无需解压。GitHub 自动生成的 `Source code` 仅供查看源码。
+3. 确认扩展已启用。升级后完全退出并重启 Blender。在 3D 视图中按 **N → Batch Render**，或打开 **输出属性 → Render All Cameras**。面板底部应显示 **Version 0.10.3** 和对应的 Blender 版本。
 
-- **Blender 4.0 / 4.1：**打开 **编辑 → 偏好设置 → 插件 → 安装**，选择刚下载的 ZIP，然后勾选启用 **Render All Cameras**。
-- **Blender 4.2 / 4.5 / 5.2：**打开 **编辑 → 偏好设置 → 获取扩展**，点击右上角菜单，选择 **从磁盘安装**，然后选择刚下载的 ZIP。
+### 第一次渲染
 
-**更新已有插件后必须重启 Blender：**先保存正在编辑的内容，完全退出 Blender（关闭所有窗口），再重新打开。安装列表可能已显示 0.8.0，但未重启的面板仍在运行旧版代码（例如显示 Version 0.6.0、缺少 Beauty 开关）。重启后请在面板底部确认版本为 **0.8.0**，并确认能看到 **Render Beauty** 选项；未确认前不要开始批量渲染。
+先保存 `.blend`，确定当前帧和输出分辨率。只需要所有相机的成图时，保留默认的 **Render Beauty**，直接点击 **Render All Scene Cameras** 即可，列表可以留空。
 
-如果表格里没有你的 Blender 版本，表示该版本目前没有经过完整测试，请不要随便选择其他版本的包。全部文件也可以在 **[v0.8.0 发布页面](https://github.com/Seker800/SekerRenderAllCameras/releases/tag/v0.8.0)** 查看。
+只想渲染部分相机时，在 **Camera Environments** 右侧点 **＋**，通过 **Camera** 指定相机，每台相机添加一行。新行默认勾选。用左侧复选框决定渲染范围，蓝色高亮行用于编辑和预览。
 
-**One-click batch rendering for every camera in a Blender scene.** Render still images with
-automatic filenames, per-camera light/World environments, optional alpha masks, Object ID maps,
-Material ID maps, and JSON manifests.
+![Render All Cameras 0.10.3 plugin panel · Blender 5.3](Docs/images/plugin-quick-start.jpg)
 
-一键逐个渲染 Blender 当前场景中的全部摄影机，并自动输出规范命名的静帧、Alpha、Object ID、
-Material ID 和 JSON 清单。
+图中勾选了 Front 和 Detail，同时选择了 Beauty 和 Alpha。假设场景只有图中三台相机，两个按钮的结果如下。
 
-[![Latest release](https://img.shields.io/github/v/release/Seker800/SekerRenderAllCameras)](https://github.com/Seker800/SekerRenderAllCameras/releases/latest)
-[![Current source](https://img.shields.io/badge/Current_source-0.8.0-green)](#whats-new-in-080)
-[![Five tested Blender lines](https://img.shields.io/badge/Blender-5_separate_tested_packages-F5792A?logo=blender&logoColor=white)](#compatibility)
-[![License: GPL v3+](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
+| 按钮 | 渲染范围 | 示例输出 |
+| --- | --- | --- |
+| **Render Selected Cameras** | 只处理已勾选且已指定相机的行 | 2 台相机 × 2 个通道，共 4 张 |
+| **Render All Scene Cameras** | 处理场景中所有相机，包括未勾选和未列出的相机 | 3 台相机 × 2 个通道，共 6 张 |
 
-> Download the package whose name exactly matches Blender 4.0.2, 4.1.1, 4.2.0, 4.5 LTS, or
-> 5.2 LTS. Do not unzip it and do not substitute a package from another Blender line.
->
-> The repository source is currently **0.8.0**, published as a **pre-release** with known
-> failures. The latest stable release remains **0.7.0**. The table above downloads the test release.
+**Light Collection** 和 **World** 都可以留空。点击列表行会预览相机和指定的世界环境，灯组在渲染时切换。需要独立控制的灯光请放入专用集合。未配置环境的相机沿用场景设置。点击 **−** 可以移除当前配对，场景中的相机仍然保留。
 
-## Plugin at a glance
+### 窗口、进度与取消
 
-[![Render All Cameras 0.8.0 plugin panel with selectable Beauty, Alpha, Object ID, Material ID and camera environments](Docs/images/plugin-quick-start.jpg)](Docs/images/plugin-quick-start.jpg)
+- **Show Render Window** 默认开启，两个按钮共用。启动批次时会打开或复用渲染结果视图。取消勾选后不自动弹窗，已打开的视图会保留。保存工程时会记住当前场景的选项。
+- 面板显示当前相机、通道和进度。辅助通道渲染期间，界面刷新可能暂时停顿。点击 **Cancel Batch** 后，插件会在当前图片结束后停止。
 
-Save the `.blend`, press <kbd>N</kbd> in the 3D Viewport, open **Batch Render**, choose at least one of
-Beauty/Alpha/Object ID/Material ID, and click **Render All Cameras**. Beauty starts enabled. The plugin
-renders every usable camera to the fixed `SekerRenderAllCameras/` folder next to the saved `.blend`.
+### 输出通道与文件
 
-中文：保存 `.blend`，在 3D 视图按 <kbd>N</kbd>，打开 **Batch Render**；从 Beauty / Alpha / Object ID /
-Material ID 中至少勾选一项（Beauty 默认开启），然后点击 **Render All Cameras**。上图点击可查看原始尺寸。
+至少选择一个通道。只选辅助通道时，插件不会额外输出 Beauty 成图。
 
-## What's new in 0.8.0
-
-- Open Blender's Render Result window for batch progress; wait for native Cycles/EEVEE jobs to
-  finish before committing outputs or switching cameras.
-- Switch only registered preset Collection roots; preserve object flags, hidden children and
-  unrelated Collections.
-- Retry brief Windows staging-file locks, show startup errors, and reduce Alpha/ID export memory.
-- Preserve one diagnostic JSON per request, including failures before rendering starts. Click
-  **Open Diagnostics** and send the relevant `Render-*.json` files when reporting a problem.
-- Fix filename collisions, Alpha reuse after compositing, failure recovery, stop-between-images,
-  persistent handlers after file loading, ID scene context and cropped output dimensions.
-
-中文：渲染时打开结果窗口；预设只切换登记的集合根；修复短暂文件占用、文件名冲突、Alpha 复用和异常恢复等问题。报错时点击 **Open Diagnostics**，发送对应 JSON 即可。默认位置为 `.blend` 同级的 `SekerRenderAllCameras/Diagnostics/`；不可写时尝试系统临时目录下的 `RenderAllCameras-Diagnostics/`。记录含版本、设备、摄影机、通道、路径、异常和最后检查点，不自动上传，重试不会覆盖旧记录。
-
-### Included in 0.6.0
-
-- Publish five separately bounded packages for Blender 4.0.2, 4.1.1, 4.2.0, 4.5 LTS, and 5.2 LTS.
-- Run the same background, GUI, stress, wrong-version, installed-package, and semantic-contract
-  gates against every target; a pass on one Blender version cannot substitute for another.
-- Require GitHub assets to match the SHA-256 of the locally tested packages before release closure.
-
-中文：0.6.0 为五个 Blender 目标分别构建、测试和发布，不再提供模糊的通用包；发布后还会下载线上资产并与本地已测试包逐字节校验。
-
-### Material ID included since 0.5.0
-
-- Add an optional Material ID PNG for every camera. Each Blender Material receives a deterministic,
-  non-black flat color; different material slots on the same mesh remain distinct.
-- Surfaces without a material receive an explicit `Unassigned` color instead of disappearing into
-  the black background.
-- Write `{Blend}_MaterialID.json` with material keys, display names, exact RGB values, hex colors,
-  and skipped geometry.
-- Material ID rendering uses an isolated temporary Workbench scene and does not modify the user's
-  materials, nodes, material slots, or face assignments.
-
-中文：0.5.0 新增 Material ID 通道。同一材质在不同物体、摄影机和重复运行中保持同一颜色；同一模型的不同材质面会输出不同颜色；没有材质的表面使用单独的 `Unassigned` 标签。插件不会修改用户材质或面分配。
-
-### Camera environments included
-
-- Pair any camera with an optional light Collection, an optional Blender World, or both.
-- Selecting a pairing immediately previews its camera, light rig, and World in the current scene.
-- While a paired camera renders, its registered preset Collection is enabled and other registered
-  preset Collections are hidden. Object flags, manually hidden children, parents, and unregistered
-  Collections keep their visibility. Use dedicated light Collections; non-light objects in a preset
-  follow their Collection. Render-time changes are restored afterward.
-- Unpaired cameras keep the scene state captured at batch start. All render-time visibility and
-  World changes are restored after completion, cancellation, or failure.
-- Output still uses the fixed `SekerRenderAllCameras/` folder: new matching images replace old ones,
-  while images not generated in the current run remain untouched.
-
-中文：选中配对行切换摄影机、已登记灯组集合根和 World；保留对象、子集合、父级及无关集合的手动显隐。批次开始时打开原生渲染结果窗口，Cycles/EEVEE 异步执行并显示进度，完成、取消或失败后恢复批次前状态。
-
-### Validation and known limits
-
-The 0.8.0 pre-release targets Blender **4.0.2, 4.1.1, 4.2.0, 4.5.13 LTS and 5.2.1 LTS**.
-Release validation covers real renders, installed packages, all four channels, cancellation,
-failure recovery and protected user preferences. The complete suite returned **88 passed / 6 failed / 0 not_run**. All five installed-package
-contracts passed; the native GUI failures below still block normal release qualification.
-The release notes record the actual results.
-
-Cycles tests on this machine use CPU. Reports of missing GPU outputs are not confirmed resolved.
-Native Intel/OpenGL render-window and shutdown failures have occurred on this machine; successful
-short batches do not establish that those failures are fixed. An unfinished diagnostic JSON records
-the last checkpoint, not a native crash stack or a confirmed cause. Startup may also spend time
-compiling kernels before progress becomes visible.
-
-中文：五个目标分别验证，准确测试结果见本版发布说明。当前机器仅覆盖 Cycles CPU；朋友现场的 GPU 不出图原因尚未确认。测试中出现过原生 Intel/OpenGL 渲染窗口及退出异常，不能以短批次通过宣称彻底解决。诊断文件保留最后检查点，原生崩溃未必能留下 Python 报错。
-
-## Why use it?
-
-- Render every camera in the current Scene with one click—built for still images, not animation.
-- Keep the current Blender render settings for Beauty output.
-- Give each camera its own light Collection and World without duplicating the scene.
-- Add an optional lossless grayscale Alpha mask for each camera.
-- Add an optional exact-color Object ID map plus a machine-readable color mapping JSON.
-- Add an optional exact-color Material ID map plus a machine-readable material mapping JSON.
-- Name files from the `.blend` file, camera, channel, resolution, and render engine.
-- Reuse one `SekerRenderAllCameras/` folder: newly rendered files replace matching old files, while
-  outputs not generated in the current run remain untouched.
-- Track progress, cancel cooperatively, record failures, and restore the active camera and settings.
-
-Example filenames:
-
-```text
-ProductShot_Camera_Front_Beauty_1920x1080_Cycles.png
-ProductShot_Camera_Front_Alpha_1920x1080.png
-ProductShot_Camera_Front_ObjectID_1920x1080_Object.png
-ProductShot_Camera_Front_MaterialID_1920x1080_Material.png
-ProductShot_RenderInfo.json
-ProductShot_ObjectID.json
-ProductShot_MaterialID.json
-```
-
-## Install
-
-### Blender 4.2.0, 4.5 LTS, or 5.2 LTS
-
-1. Download the matching ZIP from the download table at the top of this page.
-2. In Blender, open **Edit → Preferences → Get Extensions**.
-3. Open the top-right menu and choose **Install from Disk**.
-4. Select the downloaded ZIP. Do not extract it first.
-
-### Blender 4.0.2 or 4.1.1
-
-1. Download the matching ZIP from the download table at the top of this page.
-2. In Blender, open **Edit → Preferences → Add-ons**.
-3. Click **Install…**, choose the downloaded ZIP, then enable **Render: Render All Cameras**.
-
-**Restart Blender after updating an existing installation.** Save your work, close every Blender
-window, and reopen Blender. The add-on list may already show 0.8.0 while an open panel is still
-running 0.6.0 code. Before rendering, confirm the panel shows **Version 0.8.0** and a
-**Render Beauty** checkbox.
-
-## Quick start
-
-1. Save the `.blend` file—the output location is based on it.
-2. Put the mouse over the 3D Viewport and press <kbd>N</kbd>.
-3. Open **Batch Render → Render All Cameras**.
-4. Enable Alpha, Object ID, and/or Material ID if needed.
-5. Optional: under **Camera Environments**, press **+**, choose a Camera, then choose a Light
-   Collection and/or World. Child Collections retain their manual visibility.
-6. Click **Render All Cameras**.
-
-Leave **Light Collection** blank to keep all scene lights. Leave **World** blank to keep the scene
-World. A paired light Collection must belong to the current Scene; it may start hidden or excluded.
-Each camera can have at most one pairing; unpaired cameras use the state captured at batch start.
-Paired Collections must be editable (use library overrides for linked Collections). The plugin does
-not change individual light visibility. Hidden parent Collections continue to hide their children.
-
-The same controls are also available under **Output Properties → Render All Cameras**. Results are
-written next to the `.blend` file:
-
-```text
-MyProject/
-├─ ProductShot.blend
-└─ SekerRenderAllCameras/
-   ├─ ...Beauty....png
-   ├─ ...Alpha....png
-   ├─ ...ObjectID....png
-   ├─ ...MaterialID....png
-   ├─ ...RenderInfo.json
-   ├─ ...ObjectID.json
-   └─ ...MaterialID.json
-```
-
-中文快速使用：Blender 4.2/4.5/5.2 下载对应 Extension 包并选择“从磁盘安装”；Blender
-4.0.2/4.1.1 下载各自的 Legacy 包并从“插件”页安装。不要跨版本混用或解压 ZIP。保存
-`.blend` 后，将鼠标放到 3D 视图并按
-<kbd>N</kbd>，进入 **Batch Render** 标签即可开始批量渲染。
-
-## Demo
-
-Open [`examples/RenderAllCameras_Demo.blend`](examples/RenderAllCameras_Demo.blend) to try a small
-two-camera acceptance scene. A complete run produces two Beauty images, two Alpha images, two
-Object ID images, two Material ID images, `RenderInfo.json`, `ObjectID.json`, and `MaterialID.json`.
-
-## Compatibility
-
-| Environment | Status |
+| 通道 | 输出内容 |
 | --- | --- |
-| Blender 4.0.2 | Tested; minimum supported version |
-| Blender 4.1.1 | Tested |
-| Blender 4.2.0 | Tested; first Extension version |
-| Blender 4.5.13 LTS | Tested |
-| Blender 5.2.1 LTS | Tested |
-| Blender 4.0.0–4.0.1 and earlier | Not supported |
-| Cycles, EEVEE, Workbench | Beauty and auxiliary channels supported |
-| Third-party render engines | Beauty only by default |
+| Render Beauty | 按场景渲染设置输出成图，默认开启 |
+| Render Alpha | 灰度 PNG，可用作透明遮罩 |
+| Render Object ID | 按物体分色的 PNG，配套 JSON 记录颜色对应关系 |
+| Render Material ID | 按材质分色的 PNG，未分配材质标记为 Unassigned |
 
-This release does not claim open-ended compatibility. Each supported line has a
-separate version-bounded package and release gate. Blender 4.0.2 and 4.1.1 use separate Legacy
-packages; 4.2.0, 4.5 LTS, and 5.2 LTS use separate Extensions.
+打开工程同目录的 **`SekerRenderAllCameras/`** 文件夹查看图片和 `*_RenderInfo.json` 清单。文件名包含工程名、相机名、通道和分辨率，例如 `Studio_Front_Beauty_1920x1080_EEVEE.png`。再次渲染会覆盖同名结果，其他文件保留。需要对比两次结果时，请先备份旧图。
 
-Object ID and Material ID do not currently include Volume objects. Animation, Cryptomatte,
-Multiview, multi-Scene queues, and distributed rendering are outside the first release.
+### 常见问题
 
-## Development and tests
+- **点击选中相机渲染后无法启动**　检查工程是否已保存、是否已选通道，以及至少一行是否同时勾选并指定了有效相机。
+- **找不到新开关**　先核对面板底部的版本号，再确认已重启 Blender 并启用对应的安装包。
+- **渲染中断**　点击 **Open Diagnostics**，查看输出文件夹下 `Diagnostics/Render-*.json` 的最后记录。分享报告前请检查本地路径和场景名称。
 
-```powershell
-python -m unittest discover -s tests/unit -v
-python -m unittest discover -s tests/architecture -v
-uvx ruff check camera_batch_renderer tests scripts
-blender --background --factory-startup --python scripts/run_blender_tests.py
-blender --background --factory-startup --python scripts/run_environment_pair_acceptance.py
-blender --background --factory-startup --python scripts/run_material_id_acceptance.py
-powershell -ExecutionPolicy Bypass -File scripts/build_extension.ps1
+### 验证范围
+
+在 Windows 的 Blender **5.2.5** 与 **5.3.1** 中安装测试，使用降低分辨率的 EEVEE 工程验证了相机选择、窗口开关和复用、取消、设置保存与重开。两版都完成了三台相机四通道的批量输出，每轮 12 张。5.3.1 也测试了与 MACHIN3tools 的 5.3 适配版同时启用。
+
+旧版 MACHIN3tools 在这两个测试环境中因缺少 `bpy_types` 无法加载。此前 Blender 4.0.2 的闪退原因尚未确认。本次没有完成原分辨率长时间渲染、完整 Cycles 矩阵或其他操作系统的验证。
+
+## Development
+
+[![Current source](https://img.shields.io/badge/Current_source-0.10.3-blue)](https://github.com/Seker800/SekerRenderAllCameras/releases/tag/v0.10.3)
+
+The source version is currently **0.10.3** (pre-release). The build creates one extension per target in [the target configuration](packaging/blender_targets.json). The two packages share the same rendering code.
+
+```sh
+python -m unittest discover -s tests/unit
+python -m unittest discover -s tests/architecture
+python scripts/build_target_packages.py packaging/blender_targets.json camera_batch_renderer build/staging dist
+python scripts/release_gate.py --prerelease
 ```
 
-The release suite covers naming, natural camera order, per-camera light/World switching,
-fixed-folder preservation and manifests, state restoration, cancellation, handled failures,
-Alpha/Object ID/Material ID pixels, GUI operation, 50-camera and repeated-batch smoke tests,
-wrong-version rejection, isolated installed-package rendering, removal, and cross-version
-functional-contract comparison across Blender 4.0.2/4.1.1/4.2.0/4.5.13/5.2.1.
-
-Architecture and implementation documentation lives in [`Docs/`](Docs/README.md). The original
-product scope is recorded in [`PLAN.md`](PLAN.md).
-
-## License
-
-Copyright © 2026 Seker800. Released under
-[`GPL-3.0-or-later`](LICENSE), consistent with the Extension manifest.
-
-<!-- Search terms: Blender addon, Blender extension, batch render all cameras, multi-camera render,
-still image renderer, alpha mask, object ID map, render automation, Python bpy. -->
+[Demo scene](examples/RenderAllCameras_Demo.blend) · [Documentation](Docs/README.md) · [Changelog](Docs/changelogs/功能更新日志.md) · [GPL-3.0-or-later](LICENSE) © 2026 Seker800

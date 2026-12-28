@@ -1,12 +1,13 @@
 schema_version = "1.0.0"
 id = "camera_batch_renderer"
-version = "0.8.0"
+version = "0.10.3"
 name = "Render All Cameras"
 tagline = "Render a still image from every camera in the current scene"
 maintainer = "Seker800"
 type = "add-on"
 tags = ["Render"]
-blender_version_min = "4.2.0"
+blender_version_min = "5.2.0"
+blender_version_max = "5.3.0"
 license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]

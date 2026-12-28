@@ -178,7 +178,8 @@ class AsyncTimerDriver(_DriverBase):
 
     def start(self, context: bpy.types.Context) -> set[str]:
         self._window = context.window
-        self.session.adapter.show_render_view(self.display_type)
+        if self.session.scene.rac_settings.show_render_window:
+            self.session.adapter.show_render_view(self.display_type)
         bpy.app.timers.register(self._callback, first_interval=0.1)
         return {"FINISHED"}
 
@@ -250,9 +251,13 @@ class AsyncTimerDriver(_DriverBase):
                 if self._window not in bpy.context.window_manager.windows[:]:
                     raise RuntimeError("The batch render's scene window was closed")
                 with bpy.context.temp_override(window=self._window):
-                    if session.adapter.render_scene.render.engine == "BLENDER_WORKBENCH":
-                        # Workbench uses the window's GPU context. Running it on
-                        # an async job can crash older Windows GL drivers.
+                    if (
+                        session.adapter.render_scene.render.engine == "BLENDER_WORKBENCH"
+                        or session.adapter.auxiliary is not None
+                    ):
+                        # Workbench needs the window GPU context. Auxiliary scenes
+                        # also stay synchronous so Blender cannot retain a scene
+                        # while the batch removes it after the native job ends.
                         session.adapter.render_sync()
                         session.complete_current()
                         self._update_progress(session)

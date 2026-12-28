@@ -145,13 +145,19 @@ class BlenderRenderAdapter:
         return result
 
     def cleanup_auxiliary(self) -> None:
-        if self.auxiliary is not None:
+        auxiliary = self.auxiliary
+        if auxiliary is not None:
+            if bpy.app.is_job_running("RENDER"):
+                raise RuntimeError("Cannot remove an auxiliary scene while Blender is rendering")
             # Native render windows can retain the auxiliary Scene. Detach UI
-            # users before removing it, after the render job has stopped.
+            # users before removing it, after the render job has stopped. Reset
+            # the adapter reference first so no later operation targets a scene
+            # that is about to be removed.
             for window in bpy.context.window_manager.windows:
-                if window.scene == self.auxiliary.scene:
+                if window.scene == auxiliary.scene:
                     window.scene = self.scene
-            self.auxiliary.cleanup()
+            self.render_scene = self.scene
+            auxiliary.cleanup()
             self.auxiliary = None
         self.render_scene = self.scene
 

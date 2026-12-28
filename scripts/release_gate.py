@@ -276,7 +276,7 @@ def verify_release_surfaces(root: Path, version: str, *, prerelease: bool = Fals
         )
     )
     if actual_links != set(release_urls(root, version, prerelease=prerelease)):
-        raise ValueError("README download links differ from the five release artifacts")
+        raise ValueError("README download links differ from the target packages")
     for target, _path in target_artifact_paths(root, version):
         if target["tested_version"] not in readme:
             raise ValueError(f"README omits tested Blender {target['tested_version']}")
@@ -294,6 +294,19 @@ def verify_online_release(root: Path, version: str, *, prerelease: bool = False)
             raise ValueError(f"Cannot read latest GitHub Release ({response.status})")
         latest = json.load(response)
     expected_names = {path.name for _target, path in artifacts}
+    downloads = list(release_urls(root, version, prerelease=prerelease))
+    files = [path for _target, path in artifacts]
+    if read_release_contract(root).get("publish_checksums"):
+        checksums = root / "dist" / "SHA256SUMS.txt"
+        expected = {
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}" for path in files
+        }
+        lines = checksums.read_text(encoding="ascii").splitlines()
+        if len(lines) != len(expected) or set(lines) != expected:
+            raise ValueError("Checksum file differs from tested packages")
+        expected_names.add(checksums.name)
+        downloads.append(downloads[0].rsplit("/", 1)[0] + "/" + checksums.name)
+        files.append(checksums)
     actual_names = {asset["name"] for asset in latest.get("assets", [])}
     if (
         latest.get("tag_name") != f"v{version}"
@@ -318,9 +331,7 @@ def verify_online_release(root: Path, version: str, *, prerelease: bool = False)
     with urllib.request.urlopen(readme_request, timeout=30) as response:
         if response.status != 200 or response.read() != (root / "README.md").read_bytes():
             raise ValueError("GitHub main README differs from the verified local README")
-    for url, (_target, local_path) in zip(
-        release_urls(root, version, prerelease=prerelease), artifacts, strict=True
-    ):
+    for url, local_path in zip(downloads, files, strict=True):
         if not local_path.is_file():
             raise FileNotFoundError(f"Local release artifact is missing: {local_path}")
         request = urllib.request.Request(url, method="GET", headers={"User-Agent": PACKAGE_NAME})
@@ -362,12 +373,12 @@ def main() -> None:
     parser.add_argument(
         "--packages-only",
         action="store_true",
-        help="Verify all five target artifacts without requiring release-page surfaces.",
+        help="Verify all target packages without requiring release-page surfaces.",
     )
     parser.add_argument(
         "--verify-online",
         action="store_true",
-        help="Also download all five latest-release assets and match their local SHA-256.",
+        help="Also download all release assets and match their local SHA-256.",
     )
     parser.add_argument(
         "--prerelease", action="store_true",

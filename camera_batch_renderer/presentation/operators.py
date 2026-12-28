@@ -93,11 +93,68 @@ class RAC_OT_environment_pair_remove(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class RAC_OT_render_all(bpy.types.Operator):
-    bl_idname = "render.render_all_cameras"
-    bl_label = "Render All Cameras"
-    bl_description = "Render a still image from every camera in the current scene"
+def _environment_pairs(settings: object, *, selected_only: bool) -> tuple:
+    return tuple(
+        (item.camera, item.light_collection, item.world)
+        for item in settings.environment_pairs
+        if not selected_only or (item.selected and item.camera is not None)
+    )
 
+
+def _start_batch(
+    operator: bpy.types.Operator,
+    context: bpy.types.Context,
+    *,
+    selected_only: bool,
+) -> set[str]:
+    settings = context.scene.rac_settings
+    session = None
+    driver = None
+    diagnostics = None
+    try:
+        diagnostics = begin_diagnostics(context.scene, {
+            "Beauty": settings.include_beauty,
+            "Alpha": settings.include_alpha,
+            "ObjectID": settings.include_object_id,
+            "MaterialID": settings.include_material_id,
+        })
+    except Exception as exc:
+        settings.diagnostic_error = f"Cannot collect diagnostics: {exc}"
+    try:
+        session = create_session(
+            context.scene,
+            include_beauty=settings.include_beauty,
+            include_alpha=settings.include_alpha,
+            include_object_id=settings.include_object_id,
+            include_material_id=settings.include_material_id,
+            selected_only=selected_only,
+            diagnostics=diagnostics,
+            environment_pairs=_environment_pairs(settings, selected_only=selected_only),
+        )
+        driver = HOST_DRIVER_CLASS(operator, session)
+        runtime_state.active_session = session
+        runtime_state.active_operator = driver
+        session.start()
+        settings.status_text = "Preparing render"
+        settings.progress = 0.0
+        return driver.start(context)
+    except Exception as exc:
+        message = str(exc)
+        if diagnostics is not None:
+            diagnostics.record("start_failed", error=message, traceback=traceback.format_exc())
+        try:
+            if driver is not None:
+                driver._remove_timer(context)
+            if session is not None:
+                message = session.abort_start(message)
+        finally:
+            runtime_state.clear()
+        settings.status_text = f"Cannot start: {message}"
+        operator.report({"ERROR"}, message)
+        return {"CANCELLED"}
+
+
+class _BatchRenderOperator(bpy.types.Operator):
     @classmethod
     def poll(cls, _context: bpy.types.Context) -> bool:
         if runtime_state.active_session is not None:
@@ -107,55 +164,6 @@ class RAC_OT_render_all(bpy.types.Operator):
             cls.poll_message_set("Wait for the current Blender render to finish")
             return False
         return True
-
-    def execute(self, context: bpy.types.Context) -> set[str]:
-        settings = context.scene.rac_settings
-        session = None
-        driver = None
-        diagnostics = None
-        try:
-            diagnostics = begin_diagnostics(context.scene, {
-                "Beauty": settings.include_beauty,
-                "Alpha": settings.include_alpha,
-                "ObjectID": settings.include_object_id,
-                "MaterialID": settings.include_material_id,
-            })
-        except Exception as exc:
-            settings.diagnostic_error = f"Cannot collect diagnostics: {exc}"
-        try:
-            session = create_session(
-                context.scene,
-                include_beauty=settings.include_beauty,
-                include_alpha=settings.include_alpha,
-                include_object_id=settings.include_object_id,
-                include_material_id=settings.include_material_id,
-                diagnostics=diagnostics,
-                environment_pairs=tuple(
-                    (item.camera, item.light_collection, item.world)
-                    for item in settings.environment_pairs
-                ),
-            )
-            driver = HOST_DRIVER_CLASS(self, session)
-            runtime_state.active_session = session
-            runtime_state.active_operator = driver
-            session.start()
-            settings.status_text = "Preparing render"
-            settings.progress = 0.0
-            return driver.start(context)
-        except Exception as exc:
-            message = str(exc)
-            if diagnostics is not None:
-                diagnostics.record("start_failed", error=message, traceback=traceback.format_exc())
-            try:
-                if driver is not None:
-                    driver._remove_timer(context)
-                if session is not None:
-                    message = session.abort_start(message)
-            finally:
-                runtime_state.clear()
-            settings.status_text = f"Cannot start: {message}"
-            self.report({"ERROR"}, message)
-            return {"CANCELLED"}
 
     def modal(self, context: bpy.types.Context, event: bpy.types.Event) -> set[str]:
         driver = runtime_state.active_operator
@@ -170,6 +178,24 @@ class RAC_OT_render_all(bpy.types.Operator):
         driver = runtime_state.active_operator
         if driver is not None:
             driver._finish(cancelled=True)
+
+
+class RAC_OT_render_selected(_BatchRenderOperator):
+    bl_idname = "render.render_selected_cameras"
+    bl_label = "Render Selected Cameras"
+    bl_description = "Render only the checked cameras in Camera Environments"
+
+    def execute(self, context: bpy.types.Context) -> set[str]:
+        return _start_batch(self, context, selected_only=True)
+
+
+class RAC_OT_render_all(_BatchRenderOperator):
+    bl_idname = "render.render_all_cameras"
+    bl_label = "Render All Scene Cameras"
+    bl_description = "Render a still image from every camera in the current scene"
+
+    def execute(self, context: bpy.types.Context) -> set[str]:
+        return _start_batch(self, context, selected_only=False)
 
 
 class RAC_OT_cancel(bpy.types.Operator):

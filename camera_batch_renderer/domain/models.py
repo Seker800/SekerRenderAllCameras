@@ -67,6 +67,8 @@ class RenderPlan:
     cameras: tuple[CameraSpec, ...]
     channels: tuple[Channel, ...]
     settings: RenderSettings
+    all_cameras: bool = True
+    camera_scope: str = "scene"
 
 
 @dataclass(frozen=True, slots=True)

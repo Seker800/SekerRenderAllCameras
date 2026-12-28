@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -23,8 +24,14 @@ class TargetPackagingTests(unittest.TestCase):
                 temporary / "dist",
             )
 
-            self.assertEqual(len(results), 5)
-            self.assertEqual(len({item["artifact"] for item in results}), 5)
+            self.assertEqual({item["id"] for item in results}, {"blender-5.2-lts", "blender-5.3"})
+            self.assertEqual(len({item["artifact"] for item in results}), len(results))
+            lines = (temporary / "dist" / "SHA256SUMS.txt").read_text(encoding="ascii")
+            paths = [Path(item["artifact"]) for item in results]
+            self.assertEqual(
+                lines.splitlines(),
+                [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in paths],
+            )
             contract = json.loads(
                 (ROOT / "packaging" / "release_contract.json").read_text(encoding="utf-8")
             )

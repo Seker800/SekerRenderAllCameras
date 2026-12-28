@@ -24,7 +24,9 @@ class RAC_UL_environment_pairs(bpy.types.UIList):
         _index: int,
     ) -> None:
         camera = item.camera
-        layout.label(
+        row = layout.row(align=True)
+        row.prop(item, "selected", text="")
+        row.label(
             text=camera.name if camera is not None else "Choose Camera",
             icon="CAMERA_DATA",
         )
@@ -71,9 +73,21 @@ def draw_controls(layout: bpy.types.UILayout, context: bpy.types.Context) -> Non
     row.enabled = session is None
     row.prop(settings, "include_object_id")
     row.prop(settings, "include_material_id")
+    row = layout.row()
+    row.enabled = session is None
+    row.prop(settings, "show_render_window")
     draw_environment_pairs(layout, settings, enabled=session is None)
     if session is None:
-        layout.operator("render.render_all_cameras", icon="RENDER_STILL")
+        layout.operator(
+            "render.render_selected_cameras",
+            text="Render Selected Cameras",
+            icon="CHECKMARK",
+        )
+        layout.operator(
+            "render.render_all_cameras",
+            text="Render All Scene Cameras",
+            icon="RENDER_STILL",
+        )
         layout.label(text=settings.status_text)
     else:
         layout.progress(factor=settings.progress, text=settings.status_text)

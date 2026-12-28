@@ -170,7 +170,12 @@ class ReleaseGateTests(unittest.TestCase):
                 json.dumps(config), encoding="utf-8"
             )
 
+            checksums = artifact.parent / "SHA256SUMS.txt"
+            digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+
             def online_response(request, timeout):
+                if request.full_url.endswith("/SHA256SUMS.txt"):
+                    return Response(f"{digest}  {artifact.name}\n".encode())
                 if "api.github.com" in request.full_url:
                     return Response(json.dumps(release).encode())
                 if "raw.githubusercontent.com" in request.full_url:
@@ -197,6 +202,17 @@ class ReleaseGateTests(unittest.TestCase):
                 self.assertFalse(any("/latest" in url for url in urls))
                 with self.assertRaisesRegex(ValueError, "tag or assets differ"):
                     verify_online_release(root, "1.2.3")
+            contract_path = root / "packaging" / "release_contract.json"
+            contract = json.loads(contract_path.read_text(encoding="utf-8"))
+            contract["publish_checksums"] = True
+            contract_path.write_text(json.dumps(contract), encoding="utf-8")
+            release["assets"].append({"name": checksums.name})
+            with patch("scripts.release_gate.urllib.request.urlopen", side_effect=online_response):
+                checksums.write_text("stale", encoding="ascii")
+                with self.assertRaisesRegex(ValueError, "Checksum file differs"):
+                    verify_online_release(root, "1.2.3", prerelease=True)
+                checksums.write_bytes(f"{digest}  {artifact.name}\n".encode())
+                verify_online_release(root, "1.2.3", prerelease=True)
             release["prerelease"] = False
 
             release["body"] = "1.2.3 " + artifact.name

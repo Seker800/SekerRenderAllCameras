@@ -1,2 +1,2 @@
-VERSION = (0, 8, 0)
+VERSION = (0, 10, 3)
 VERSION_TEXT = ".".join(str(part) for part in VERSION)

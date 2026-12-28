@@ -192,15 +192,21 @@ def _cleanup_id_scene(
     objects: list[bpy.types.Object],
     data_blocks: list[bpy.types.ID],
 ) -> None:
-    if scene.name in bpy.data.scenes:
-        bpy.data.scenes.remove(scene)
     for obj in reversed(objects):
         if obj.name in bpy.data.objects:
-            bpy.data.objects.remove(obj)
-    for data in reversed(data_blocks):
-        collection = getattr(bpy.data, f"{data.bl_rna.identifier.lower()}s", None)
-        if collection is not None and data.name in collection:
-            collection.remove(data)
+            bpy.data.objects.remove(obj, do_unlink=True)
+    # Release generated meshes before the materials they reference.
+    collections = {
+        "Mesh": bpy.data.meshes,
+        "Camera": bpy.data.cameras,
+        "Material": bpy.data.materials,
+    }
+    for data in data_blocks:
+        collection = collections[data.bl_rna.identifier]
+        if collection.get(data.name) == data:
+            collection.remove(data, do_unlink=True)
+    if scene.name in bpy.data.scenes:
+        bpy.data.scenes.remove(scene, do_unlink=True)
 
 
 class AlphaScene:
@@ -222,7 +228,7 @@ class AlphaScene:
 
     def cleanup(self) -> None:
         if self.scene.name in bpy.data.scenes:
-            bpy.data.scenes.remove(self.scene)
+            bpy.data.scenes.remove(self.scene, do_unlink=True)
 
 
 class ObjectIdScene:

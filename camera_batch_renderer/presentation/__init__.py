@@ -8,6 +8,7 @@ from .operators import (
     RAC_OT_environment_pair_add,
     RAC_OT_environment_pair_remove,
     RAC_OT_render_all,
+    RAC_OT_render_selected,
     install_handlers,
     remove_handlers,
 )
@@ -20,6 +21,7 @@ CLASSES = (
     RAC_OT_environment_pair_add,
     RAC_OT_environment_pair_remove,
     RAC_OT_render_all,
+    RAC_OT_render_selected,
     RAC_OT_cancel,
     RAC_UL_environment_pairs,
     RAC_PT_panel,

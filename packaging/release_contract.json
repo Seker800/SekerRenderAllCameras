@@ -3,6 +3,7 @@
   "display_name": "Render All Cameras",
   "module_id": "camera_batch_renderer",
   "asset_stem": "RenderAllCameras",
+  "publish_checksums": true,
   "output_options": {
     "include_beauty": {"label": "Render Beauty", "default": true, "channel": "Beauty"},
     "include_alpha": {"label": "Render Alpha", "default": false, "channel": "Alpha"},

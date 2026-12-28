@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -80,6 +81,10 @@ def build_all(config: Path, source: Path, staging: Path, output: Path) -> list[d
                 "artifact": str(artifact.resolve()),
             }
         )
+    if contract.get("publish_checksums"):
+        paths = [Path(item["artifact"]) for item in results]
+        lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in paths]
+        (output / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n", encoding="ascii")
     return results
 
 

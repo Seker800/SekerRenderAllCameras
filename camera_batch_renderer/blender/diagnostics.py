@@ -51,6 +51,7 @@ def begin_diagnostics(
         "format": scene.render.image_settings.file_format,
         "channels": channels,
         "render_display": bpy.context.preferences.view.render_display_type,
+        "show_render_window": scene.rac_settings.show_render_window,
         "interface_locked": scene.render.use_lock_interface,
     }
     try:

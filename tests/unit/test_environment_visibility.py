@@ -42,25 +42,20 @@ class EnvironmentVisibilityTests(unittest.TestCase):
         self.scene = SimpleNamespace(collection=self.root, camera=None, world=None)
         self.view_layer = SimpleNamespace(layer_collection=layer(self.root))
 
-    def test_preview_only_changes_registered_roots(self):
-        self.api["preview_environment"](
-            self.scene,
-            self.view_layer,
-            camera="Camera",
-            world="World",
-            light_collection=self.selected,
-            other_light_collections=(self.other,),
-        )
-        self.assertFalse(self.selected.hide_render)
-        self.assertFalse(self.selected.hide_viewport)
-        for item in (self.child, self.unrelated, self.parent, self.root, self.other):
-            self.assertTrue(item.hide_render, item.name_full)
-            self.assertTrue(item.hide_viewport, item.name_full)
+    def test_preview_changes_camera_and_world_without_switching_lights(self):
+        self.other.hide_render = False
+        self.other.hide_viewport = False
+        self.api["preview_environment"](self.scene, camera="Camera", world="World")
         self.assertEqual(self.scene.camera, "Camera")
         self.assertEqual(self.scene.world, "World")
-        layers = self.api["layer_collections"](self.view_layer)
-        for item in layers:
-            self.assertEqual(item.exclude, item.collection is not self.selected)
+        for item in (self.selected, self.child, self.unrelated, self.parent, self.root):
+            self.assertTrue(item.hide_render, item.name_full)
+            self.assertTrue(item.hide_viewport, item.name_full)
+        self.assertFalse(self.other.hide_render)
+        self.assertFalse(self.other.hide_viewport)
+        for item in self.api["layer_collections"](self.view_layer):
+            self.assertTrue(item.exclude)
+            self.assertTrue(item.hide_viewport)
 
     def test_render_switch_preserves_all_viewport_flags(self):
         self.api["switch_light_collections"](

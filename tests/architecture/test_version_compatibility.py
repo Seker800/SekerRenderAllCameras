@@ -46,14 +46,14 @@ class VersionCompatibilityTests(unittest.TestCase):
         info = ast.literal_eval(assignment.value)
         self.assertEqual(info["version"], VERSION)
 
-    def test_package_contract_covers_blender_4_0_2_and_later(self) -> None:
+    def test_package_contract_matches_blender_5_2_source(self) -> None:
         entry_point = (PACKAGE / "__init__.py").read_text(encoding="utf-8")
         manifest = (PACKAGE / "blender_manifest.toml").read_text(encoding="utf-8")
         project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
-        self.assertIn('"blender": (4, 0, 2)', entry_point)
-        self.assertIn('blender_version_min = "4.2.0"', manifest)
-        self.assertNotIn("blender_version_max", manifest)
+        self.assertIn('"blender": (5, 2, 0)', entry_point)
+        self.assertIn('blender_version_min = "5.2.0"', manifest)
+        self.assertIn('blender_version_max = "5.3.0"', manifest)
         self.assertIn('requires-python = ">=3.10"', project)
         self.assertIn('target-version = "py310"', project)
 
